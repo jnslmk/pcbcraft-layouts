@@ -7,12 +7,10 @@
 - Add scripts beside a board only for intentional reproducible generators, autorouting pipelines, or board-specific checks. State clearly whether a script generates the project or edits it; keep one source of truth.
 - Put disposable rehearsal copies, recovery snapshots, and inspection captures under ignored `.codex-tmp/<task>/`, creating it on demand.
 
-## Load the design review skill
+## Load the applicable review skill
 
-Read [`.agents/skills/pcbcraft-design-review/SKILL.md`](.agents/skills/pcbcraft-design-review/SKILL.md) before:
-- Reviewing any schematic, placement, routing, or BOM.
-- Modifying power delivery, grounding, RF/antenna keepouts, ESD protection, or mechanical interfaces.
-- Signing off a board for fabrication or PCBA (e.g., JLCPCB).
+- **PCB schematic, placement, routing, BOM, or fab signoff:** Read [`.agents/skills/pcbcraft-design-review/SKILL.md`](.agents/skills/pcbcraft-design-review/SKILL.md) before reviewing or modifying power delivery, grounding, RF/antenna keepouts, ESD protection, mechanical interfaces, or signing off for fabrication/PCBA.
+- **Firmware creation or review only:** Read [`.agents/skills/firmware-review/SKILL.md`](.agents/skills/firmware-review/SKILL.md) only when writing, modifying, or reviewing firmware for a board (security, OTA rollback, readout protection, watchdog/I2C recovery, and pin/sequencing contracts).
 
 ## Connect and preserve the working design
 

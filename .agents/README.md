@@ -6,7 +6,8 @@ This directory holds project-local agent skills for designing and verifying PCBs
 
 | Skill | Purpose | Source |
 | --- | --- | --- |
-| [`pcbcraft-design-review`](skills/pcbcraft-design-review/SKILL.md) | Unified 4-layer PCB hardware, layout, DFM, PCBCraft tooling, and adversarial datasheet review suite (includes `scripts/audit_board.py`). | Authored locally for `pcbcraft-layouts` (synthesized from Predictable Designs' 21 rules, sourced Espressif/TI/ADI/ST/Omron/JLCPCB layout guidelines, and `rotary-phone-usb` lessons learned). |
+| [`pcbcraft-design-review`](skills/pcbcraft-design-review/SKILL.md) | Unified 4-layer PCB hardware, layout, DFM, PCBCraft tooling, and adversarial datasheet review suite (includes `scripts/audit_board.py`). | Authored locally for `pcbcraft-layouts` (synthesized from Predictable Designs' hardware rules, sourced Espressif/TI/ADI/ST/Omron/JLCPCB layout guidelines, and `rotary-phone-usb` lessons learned). |
+| [`firmware-review`](skills/firmware-review/SKILL.md) | Firmware security, reliability, and hardware-contract verification (unique credentials, signed A/B OTA rollback, readout protection, watchdog/I2C recovery, GPIO/sequencing contracts). Invoked only on firmware creation or review. | Split out from Predictable Designs Rules 5, 10, 16, 20 and hardware-to-firmware bring-up contracts. |
 
 ## Helper script dependencies
 

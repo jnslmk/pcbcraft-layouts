@@ -1,6 +1,8 @@
-# Layer 1 — Predictable Designs 21 Hardware Design Rules
+# Layer 1 — Predictable Designs Hardware Rules (18 PCB & Mechanical Rules)
 
-Board-agnostic verification guide for John Teel's 21 Hardware Design Rules. Evaluate every rule against the schematic, BOM, layout, enclosure constraints, and firmware plan; assign a rubric verdict (`PASS`, `PARTIAL`, `FAIL`, `ACCEPTED`, `OPEN`, `FIRMWARE/TODO`, or `N/A`) with concrete evidence.
+Board-agnostic hardware verification guide adapted from John Teel's 21 Hardware Design Rules (preserving original rule numbers). Evaluate every rule against the schematic, BOM, layout, and enclosure constraints; assign a rubric verdict (`PASS`, `PARTIAL`, `FAIL`, `ACCEPTED`, `OPEN`, or `N/A`) with concrete evidence.
+
+*Note: Firmware-only rules (Rule 5 default passwords, Rule 16 readout protection/flash encryption, Rule 20 watchdog/I2C hang recovery, and the OTA/signing implementation of Rule 10) live in [`../../firmware-review/SKILL.md`](../../firmware-review/SKILL.md) and are checked only when creating firmware.*
 
 ---
 
@@ -70,17 +72,10 @@ Board-agnostic verification guide for John Teel's 21 Hardware Design Rules. Eval
 
 ---
 
-## Testability, firmware & security
+## Testability & hardware recovery
 
-### 5. Never ship one default password on every unit
-- **Check:** Any networked/BLE/Wi-Fi device provisions unique per-device credentials, ephemeral pairing, or first-boot provisioning—never a hardcoded shared password (required by UK PSTI, EU RED cybersecurity delegated act, and California SB-327). Record as `FIRMWARE/TODO` if firmware is not yet written, or `N/A` if the board has no network/user authentication surface.
-
-### 10. Never ship without a secure, recoverable firmware update path
-- **Check:** Flash sizing supports **dual-bank A/B OTA rollback** (or verified bootloader recovery), firmware images are cryptographically signed, and a fallback recovery method (boot strap button, USB DFU/CDC, or UART header) exists on hardware. Mark `FIRMWARE/TODO` for software-only pieces once hardware flash/recovery support is confirmed.
-
-### 16. Never leave the debug port open with no readout protection
-- **Check:** For commercial/production builds, plan readout protection, flash encryption, and disabling SWD/JTAG/UART debug access in production fuses (`FIRMWARE/TODO` / `OPEN`).
-- **DIY / open-hardware exception:** For personal prototypes or open-source hobby boards, keeping SWD/UART/USB debug open is `ACCEPTED` when documented explicitly.
+### 10. Hardware support for recoverable firmware updates
+- **Check (hardware only):** Confirm the selected MCU/module flash size has headroom for dual-bank A/B updates, and verify a physical fallback recovery path exists on the board (boot-strap button/pad, USB DFU/CDC, or accessible UART/SWD programming header). *(Signed OTA and rollback behavior are verified in `firmware-review`.)*
 
 ### 19. Never design a board without test points
 - **Check:** Confirm accessible (`≥ 1.0 mm` top-side pad or header pin) test points on:
@@ -88,9 +83,6 @@ Board-agnostic verification guide for John Teel's 21 Hardware Design Rules. Eval
   - **At least 2 GND test points** (spaced across digital and analog/power zones for short oscilloscope ground springs);
   - **Programming, reset, and boot-strap pins** (without capacitive/resistive loading that breaks strapping);
   - **Every communication bus (I2C, SPI, I2S, UART) and critical leadless package pin (QFN/WSON/BGA)** that cannot be probed directly on component leads.
-
-### 20. Never ship with the watchdog timer turned off
-- **Check:** Firmware architecture specifies a hardware watchdog timer fed **from the main application task after health checks pass** (never blindly from a periodic timer ISR), plus deterministic **I2C bus-hang recovery** (9 SCL clock pulses + STOP condition on boot/timeout) whenever external I2C devices exist. Track as `FIRMWARE/TODO` during hardware review.
 
 ---
 

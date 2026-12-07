@@ -50,6 +50,6 @@ Evaluate every subsystem that exists on the board; mark absent subsystems `N/A`.
 - **Logic thresholds & pull sizing:** Calculate `V_OH`/`V_OL` and `V_IH`/`V_IL` across all dividers, level shifters, series protection resistors, open-drain buses (I2C pull-up rise time vs. bus capacitance and `I_OL`), and internal weak pulls (`WPU`/`WPD` conflicts).
 - **Clock & high-speed integrity:** Verify crystal load capacitors (`C_L` formula including stray capacitance) or module clock routing, series termination, and bus contention/back-powering on UART/SWD headers.
 
-### 6. Firmware, bring-up & security contracts
-- **Hardware-to-firmware handoff list:** Extract every non-obvious firmware requirement forced by the hardware (disabled internal pulls, active-low vs. active-high polarities, startup sequencing delays, current-limit fault monitoring, known upstream driver bugs, watchdog/I2C recovery, OTA partition sizing, debug-port lock policy).
-- **Bring-up observability:** Confirm a technician can power up safely (current-limited bench supply), verify every rail in sequence, enter bootloader/recovery without special jigs, and probe every bus during fault isolation.
+### 6. Hardware bring-up observability & board-level notes
+- **Bring-up observability:** Confirm a technician can power up safely on a current-limited bench supply, measure every rail in sequence, enter bootloader/recovery without special jigs, and probe every critical bus during fault isolation.
+- **Document hardware-imposed caveats:** Record any hardware-mandated pin constraints (required internal pull-up/pull-down disable, active-low/high polarities, startup sequencing delays, fault pins) in the board's `README.md` so `firmware-review` can verify them when firmware is created.

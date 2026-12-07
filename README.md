@@ -21,7 +21,7 @@ Write generated manufacturing outputs (Gerber X2/X3 ZIPs, Excellon drills, BOM/C
 
 ## Working with an agent
 
-[AGENTS.md](AGENTS.md) defines the layout, verification, and delivery workflow. The project-local design review skill lives at [.agents/skills/pcbcraft-design-review/SKILL.md](.agents/skills/pcbcraft-design-review/SKILL.md); clients with project skill discovery load `.agents/skills/` directly. See [.agents/README.md](.agents/README.md) for skill provenance and maintenance.
+[AGENTS.md](AGENTS.md) defines the layout, verification, and delivery workflow. Project-local skills live in `.agents/skills/`: [.agents/skills/pcbcraft-design-review/SKILL.md](.agents/skills/pcbcraft-design-review/SKILL.md) for PCB hardware/layout/DFM verification and [.agents/skills/firmware-review/SKILL.md](.agents/skills/firmware-review/SKILL.md) for firmware creation and review. Clients with project skill discovery load `.agents/skills/` directly; see [.agents/README.md](.agents/README.md) for details.
 
 For a visible desktop connection with PCBCraft **0.1.1**, launch the editor with a private connection file:
 
