@@ -1,0 +1,21 @@
+# Reproducible manufacturing outputs and renders; keep the base directory in Git.
+/exports/*
+!/exports/.gitkeep
+
+# Disposable agent work, temp files, and Git worktrees.
+.codex-tmp/
+.worktrees/
+tmp/
+
+# PCBCraft lock files, staging directories, and backups.
+.pcbcraft-lock
+.*.pcbcraft-lock
+.pcbcraft-save/
+.pcbcraft-stage-*/
+*.bak
+
+# Python caches and virtual environments.
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
