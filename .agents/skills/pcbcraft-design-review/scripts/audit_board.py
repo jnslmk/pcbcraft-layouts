@@ -586,7 +586,9 @@ def run_audit(args: argparse.Namespace) -> dict[str, Any]:
         for net_entry in (board_detail.get("netlist") or {}).get("nets") or []:
             nname = net_entry["name"]
             for term in net_entry.get("terminals") or []:
-                term_to_net[(term["symbol"], term["terminal"])] = nname
+                # 0.3.0 gives board terminals a component number; 0.1.1 gave a symbol ID.
+                owner = f"component-{term['component']}" if "component" in term else term["symbol"]
+                term_to_net[(owner, term["terminal"])] = nname
 
         pads: list[PadGeom] = []
         footprint_boxes: dict[str, tuple[float, float, float, float]] = {}
@@ -612,7 +614,9 @@ def run_audit(args: argparse.Namespace) -> dict[str, Any]:
                 if pin:
                     px, py = nm_to_mm(pin["x_nm"]), nm_to_mm(pin["y_nm"])
                     term = pin.get("terminal") or {}
-                    pnet = term_to_net.get((term.get("symbol", ""), term.get("terminal", "")))
+                    pnet = term_to_net.get((fp.get("component"), term.get("terminal", ""))) or term_to_net.get(
+                        (term.get("symbol", ""), term.get("terminal", ""))
+                    )
                     clayers = tuple((pin.get("copper_layers") or {}).get("layers") or ())
                 else:
                     px, py = transform_local_point(

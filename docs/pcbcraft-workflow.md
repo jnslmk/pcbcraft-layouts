@@ -1,10 +1,10 @@
 # PCBCraft workflow and tool reference
 
-Verified against installed `pcbcraft 0.1.1` and `pcbcraft-cli 0.1.1`.
+Written against `0.1.1`. The connection and headless sections follow `pcbcraft-cli 0.3.0`; the other command details and gotchas have not been rechecked on it.
 
 ## Connecting to PCBCraft
 
-### Live desktop editor (required to save changes)
+### Live desktop editor
 
 Launch the desktop app with a fresh private connection file path (PCBCraft refuses to overwrite an existing file):
 
@@ -25,19 +25,19 @@ Or enable a local connection from an already-open desktop window via **Help (?) 
 pcbcraft-cli mcp --connect PORT --token-file FILE
 ```
 
-### Headless CLI (rehearsals and read-only audits)
+### Headless CLI
 
-Headless sessions load a snapshot in memory and **cannot persist changes to disk** (`file.save` and `file.save_as` are live-editor window commands).
+Headless sessions load the project into memory. An editable one can save back to its `--project` with `file.save`, or write a new copy with `file.save_as`. Rehearse on a copy.
 
 ```sh
 # Read-only inspection, check_assembly, analyze_track_capacity, analyze_voltage_drop
 pcbcraft-cli mcp --read-only --project /absolute/path/to/board/project
 
-# Writable in-memory rehearsal (refill_zones, set_board_setup, check_design)
+# Editable session (refill_zones, set_board_setup, check_design)
 pcbcraft-cli mcp --project /absolute/path/to/rehearsal/copy
 ```
 
-Note: `pcb.refill_zones` is a state mutation on the in-memory fill cache and requires a non-`--read-only` headless session (it still leaves disk untouched).
+Note: `pcb.refill_zones` is a state mutation on the in-memory fill cache and requires a non-`--read-only` headless session (refilling alone leaves disk untouched).
 
 ### KiCad import and project conversion
 
@@ -74,17 +74,16 @@ Populate all four copper strata (`35_000` nm outer 1 oz, `17_500` nm inner 0.5 o
    - `pcb.analyze_track_capacity` per power net with explicit `current` (`{"value": "...", "unit": "A"}`) and `temperature_rise` (`{"value": "10", "unit": "K"}`).
    - `pcb.analyze_voltage_drop` per power net with `source` pad, `loads` list (`target` + `current`), `temperature_rise`, and optional `max_drop`.
 5. **Assembly orientation:** Call `pcb.check_assembly` (`{"board": "<board-uuid>"}`) to catch polarized footprints missing Pin-1/polarity markers or orientation declarations.
-6. **Save and reload verification:** Save in the live editor (`file.save`), open the saved project in a clean headless session, run `pcb.refill_zones` + `pcb.check_design`, and confirm `total: 0`.
+6. **Save and reload verification:** Save (`file.save`), open the saved project in a clean headless session, run `pcb.refill_zones` + `pcb.check_design`, and confirm `total: 0`.
 
-## Known `0.1.1` gotchas
+## Known gotchas (observed on `0.1.1`)
 
 | Gotcha | Symptom | Mitigation |
 | --- | --- | --- |
 | Track segments `< 0.1 mm` | `pcb.refill_zones` fails with a `Budget` error | Clean/weld micro-segments `< 0.1 mm` in generator or editor before refilling zones. |
 | Missing stackup thicknesses | `analyze_track_capacity` / `analyze_voltage_drop` return `unknown` | Set `thickness_nm`, `thickness_basis`, and `finished_thickness_nm` via `pcb.set_board_setup` first. |
-| Headless cannot save | `file.save` / `file.save_as` return refused/unavailable in headless MCP | Rehearse headless on a copy; apply edits via live MCP and save in the desktop editor. |
 | Zone fills are not persisted | Freshly opened project shows unconnected GND/pour nets in DRC | Always run `pcb.refill_zones` before `pcb.check_design` or `pcb.analyze_voltage_drop`. |
-| `import-kicad` silkscreen discrepancy | Silkscreen clearance DRC differs immediately after `import-kicad` vs after desktop Save | Open and save in the live editor, then re-run `pcb.check_design` on the reloaded native project. |
+| `import-kicad` silkscreen discrepancy | Silkscreen clearance DRC differs immediately after `import-kicad` vs after desktop Save | Save the project, then re-run `pcb.check_design` on the reloaded native project. |
 | Parallel copper in voltage drop | `pcb.analyze_voltage_drop` reports `unsupported` (parallel copper / zone crossing) | Never mark `unsupported` as PASS; document the reason and verify DC drop manually. |
 | Track capacity coverage limits | Vias, pads, and zone copper are not checked; branch currents are not split | Check via current capacity separately (~0.5–1 A per 0.3 mm drill via depending on ΔT) and note conservative unbranched full-current assumptions. |
 | Lock & staging files | `.<name>.pcbcraft-lock`, `.pcbcraft-save/`, `.pcbcraft-stage-*/` appear beside projects | Ignored in `.gitignore`; never commit lock or staging files. |

@@ -23,7 +23,7 @@ Write generated manufacturing outputs (Gerber X2/X3 ZIPs, Excellon drills, BOM/C
 
 [AGENTS.md](AGENTS.md) defines the layout, verification, and delivery workflow. Project-local skills live in `.agents/skills/`: [.agents/skills/pcbcraft-design-review/SKILL.md](.agents/skills/pcbcraft-design-review/SKILL.md) for PCB hardware/layout/DFM verification and [.agents/skills/firmware-review/SKILL.md](.agents/skills/firmware-review/SKILL.md) for firmware creation and review. Clients with project skill discovery load `.agents/skills/` directly; see [.agents/README.md](.agents/README.md) for details.
 
-For a visible desktop connection with PCBCraft **0.1.1**, launch the editor with a private connection file:
+For a visible desktop connection with PCBCraft, launch the editor with a private connection file:
 
 ```sh
 pcbcraft --live-mcp-connection-file "$MCP_CONNECTION" /absolute/path/to/board/project
@@ -43,4 +43,4 @@ For headless inspection or read-only audits without opening the desktop app:
 pcbcraft-cli mcp --read-only --project /absolute/path/to/board/project
 ```
 
-Headless sessions cannot save changes back to disk (`file.save` requires a live desktop editor). See [docs/pcbcraft-workflow.md](docs/pcbcraft-workflow.md) for stackup requirements, verification commands, and known `0.1.1` gotchas.
+An editable headless session (without `--read-only`) can save back to its `--project` with `file.save`. See [docs/pcbcraft-workflow.md](docs/pcbcraft-workflow.md) for stackup requirements, verification commands, and known gotchas. These instructions target `pcbcraft-cli 0.3.0`.

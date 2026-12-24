@@ -1,6 +1,6 @@
 # Layer 3 — PCBCraft Automated Tooling & Geometry Audit
 
-Run all automated checks against the saved native PCBCraft project (`pcbcraft-cli 0.1.1`). Treat every `unknown` or `unsupported` report as an **unchecked gap**, never as a pass.
+Run all automated checks against the saved native PCBCraft project (`pcbcraft-cli 0.3.0`; the gotchas here were observed on `0.1.1`). Treat every `unknown` or `unsupported` report as an **unchecked gap**, never as a pass.
 
 ---
 
@@ -11,7 +11,7 @@ Inspect `project.board.setup.stackup` before running any power analysis:
 - Confirm every copper stratum defines `thickness_nm` (e.g., `35_000` for 1 oz outer copper, `17_500` for 0.5 oz inner copper) and `thickness_basis` (`"nominal"` or `"minimum"`).
 - Confirm every dielectric stratum defines `thickness_nm` summing with copper to `finished_thickness_nm`.
 
-If missing, update via `pcb.set_board_setup` (on a live editor session before saving, or on a rehearsal copy) before running `pcb.analyze_track_capacity` or `pcb.analyze_voltage_drop`; otherwise both commands return `unknown` / `unknown_thickness`.
+If missing, update via `pcb.set_board_setup` (on a live editor or editable headless session, rehearsing on a copy) before running `pcb.analyze_track_capacity` or `pcb.analyze_voltage_drop`; otherwise both commands return `unknown` / `unknown_thickness`.
 
 ## 2. Pre-fill geometry audit (`audit_board.py`)
 
@@ -44,15 +44,15 @@ What `audit_board.py` measures natively from PCBCraft `inspect_project`:
 
 ## 3. Zone refill & reload DRC
 
-Zone fills are **not persisted** in native PCBCraft board files, and headless MCP sessions **cannot save**:
+Zone fills are **not persisted** in native PCBCraft board files:
 
 1. Ensure `0` track segments `< 0.1 mm` (prevents `pcb.refill_zones` `Budget` failures).
-2. Save the project in the **live desktop editor** (`file.save`).
+2. Save the project (`file.save`, from the live editor or an editable headless session).
 3. Reopen the saved on-disk project in a clean headless session (or reload in the editor), run:
    - `pcb.refill_zones` (`{"board": "<board-uuid>"}`)
    - `pcb.check_design` (`{"board": "<board-uuid>"}`)
 4. Confirm **`design_check.total == 0`** across the expected zone count (`len(board.zones)`).
-5. **KiCad import caveat:** After `pcbcraft-cli import-kicad`, silkscreen-clearance DRC can differ between the immediate import and the post-Save native editor state. Always run final `pcb.check_design` on a project saved from the live PCBCraft editor.
+5. **KiCad import caveat:** After `pcbcraft-cli import-kicad`, silkscreen-clearance DRC can differ between the immediate import and the post-Save native editor state. Always run final `pcb.check_design` on a saved project.
 
 ## 4. IPC-2221 track current capacity (`pcb.analyze_track_capacity`)
 
